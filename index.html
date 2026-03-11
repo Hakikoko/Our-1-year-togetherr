@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Happy 1st Anniversary 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #ff4d6d; --vr-blue: #00ffcc; }
+        body, html { margin: 0; padding: 0; background: #000; color: white; overflow-x: hidden; font-family: 'Nanum Pen Script', cursive; }
+
+        /* Screens Management */
+        .screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 1s ease; z-index: 10; }
+        .active { opacity: 1; pointer-events: auto; }
+
+        /* 1. Start Button */
+        .start-btn { padding: 20px 40px; font-size: 30px; background: none; border: 2px solid var(--accent); color: var(--accent); cursor: pointer; border-radius: 50px; box-shadow: 0 0 20px var(--accent); transition: 0.3s; }
+        .start-btn:hover { background: var(--accent); color: white; }
+
+        /* 2. VRChat Intro */
+        #vr-screen { background: radial-gradient(circle, #1a1a2e 0%, #000 100%); }
+        .vr-logo { font-size: 50px; color: var(--vr-blue); text-shadow: 0 0 15px var(--vr-blue); margin-bottom: 20px; }
+        .loading-bar { width: 300px; height: 10px; border: 1px solid var(--vr-blue); position: relative; }
+        .loading-fill { width: 0%; height: 100%; background: var(--vr-blue); transition: width 3s linear; }
+
+        /* 3. Flight Map */
+        #map-screen { background: #0f172a; }
+        .map-path { width: 80%; height: 2px; background: rgba(255,255,255,0.2); position: relative; margin-top: 50px; }
+        .plane { position: absolute; left: 0; top: -20px; font-size: 40px; transition: 4s linear; }
+        .city { position: absolute; top: 10px; font-size: 20px; }
+
+        /* 4. Main Content */
+        #main-screen { background: #0a0a0a; overflow-y: auto; display: block; height: auto; min-height: 100vh; }
+        
+        .letter-container { background: #000; width: 85%; max-width: 700px; margin: 200px auto 50px; padding: 60px 40px; border: 1px solid #222; border-radius: 5px; box-shadow: 0 0 30px rgba(0,0,0,0.5); font-size: 28px; line-height: 1.6; color: #eee; position: relative; }
+
+        /* Polaroid Styles */
+        .polaroid { background: white; padding: 10px 10px 40px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: absolute; width: 250px; opacity: 0; transition: 0.8s; z-index: 5; }
+        .polaroid img { width: 100%; height: 200px; object-fit: cover; }
+        .p1 { top: 100px; left: 5%; transform: rotate(-10deg) scale(0.5); }
+        .p2 { top: 400px; right: 5%; transform: rotate(8deg) scale(0.5); }
+        .reveal { opacity: 1 !important; transform: rotate(var(--rot)) scale(1) !important; }
+
+        /* Film Scene */
+        .film-scene { width: 90%; max-width: 600px; margin: 50px auto; background: #111; padding: 10px; border-radius: 5px; border-left: 10px dashed #333; border-right: 10px dashed #333; box-shadow: 0 0 20px var(--accent); }
+        .film-scene video { width: 100%; }
+
+        /* Secret Section & Gift */
+        .heart-trigger { text-align: center; margin: 50px; cursor: pointer; font-size: 40px; animation: heartbeat 1.5s infinite; }
+        #gift-screen { background: rgba(0,0,0,0.95); z-index: 100; cursor: pointer; }
+        #gift-screen img { max-width: 90%; max-height: 80%; border: 10px solid white; box-shadow: 0 0 50px var(--accent); }
+
+        @keyframes heartbeat { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <audio id="snd-vr" src="vr-sound.mp3"></audio>
+    <audio id="snd-camera" src="camera.mp3"></audio>
+    <audio id="snd-trans" src="transition.mp3"></audio>
+    <audio id="snd-music" src="music.mp3" loop></audio>
+
+    <div id="start-screen" class="screen active">
+        <button class="start-btn" onclick="startJourney()">Click to begin our story</button>
+    </div>
+
+    <div id="vr-screen" class="screen">
+        <div class="vr-logo">VRChat</div>
+        <div style="margin-bottom: 10px;">Loading World: My Heart...</div>
+        <div class="loading-bar"><div class="loading-fill" id="fill"></div></div>
+    </div>
+
+    <div id="map-screen" class="screen">
+        <h2>Closing the Distance</h2>
+        <div class="map-path">
+            <div class="city" style="left:0">Italy 🇮🇹</div>
+            <div class="plane" id="plane">✈️</div>
+            <div class="city" style="right:0">Korea 🇰🇷</div>
+        </div>
+    </div>
+
+    <div id="main-screen" class="screen">
+        <div class="polaroid p1" style="--rot: -10deg"><img src="photo1.jpg"></div>
+        <div class="polaroid p2" style="--rot: 8deg"><img src="photo2.jpg"></div>
+
+        <div class="letter-container" id="letter-body"></div>
+
+        <div class="film-scene">
+            <video id="bnb-video" loop muted><source src="bnb-video.mp4" type="video/mp4"></video>
+            <p style="text-align:center; color:#555">🎞️ Our Memories</p>
+        </div>
+
+        <div class="heart-trigger" onclick="openGift()">💗</div>
+        <div style="height: 100px;"></div>
+    </div>
+
+    <div id="gift-screen" class="screen" onclick="this.classList.remove('active')">
+        <img src="drawing.jpg">
+        <p>You are my everything. Happy 1 Year.</p>
+    </div>
+
+    <script>
+        const letterText = `안녕 자기야,
+지금 내 마음은 너무 많은 감정으로 가득 차 있어서 어떤 말로 시작해야 할지 모르겠어. 설레기도 하고, 벅차기도 하고, 동시에 너무 행복해. 지난 1년 동안 우리가 겪은 모든 일을 떠올리면, 나는 스스로가 조금 자랑스러워. 나는 포기하지 않았으니까. 너를 포기하지 않았고, 나 자신도 포기하지 않았어.
+
+하지만 우리의 이야기는 사실 2년 전, VRChat에서 시작됐지.
+그때 나는 그 순간이 내 인생을 완전히 바꿔 놓을 거라고는 전혀 몰랐어. 나는 그냥 한국어를 한번 말해보고 싶어서 시도해보고 있었어. 모든 게 조금 낯설고 벅찼고, 솔직히 내가 뭘 하고 있는지도 잘 몰랐어. 그래도 오래전부터 한국어를 배우고 싶었기 때문에 그냥 해보고 있었지.
+
+그런데 그 속에서, 나는 너를 만났어.
+나는 아직도 기억해. 수많은 사람들 사이에서 네 목소리가 유독 내 귀에 들어왔던 순간을. 네 목소리를 처음 들었을 때, 내 마음이 갑자기 따뜻해지고 편안해졌어. 심지어 네 이름을 보는 것만으로도, 왠지 너와 더 가까워지고 싶다는 느낌이 들었어. 너의 목소리는 처음부터 나를 편안하게 해줬어.
+
+우리는 조금씩 서로를 알아가기 시작했지. 함께 시간을 보내고, 장난스럽게 플러팅도 하고, 음악도 같이 듣고, 서로 좋아하는 것과 싫어하는 것들을 이야기했어. 그리고 나는 어느 순간 깨달았어. 내가 하루하루 조금씩 너에게 마음을 더 열고 있다는 걸.
+
+멀리 떨어진 사람을 사랑한다는 건 솔직히 무서운 일이었어. 하지만 그런 두려움 속에서도, 너는 용기를 내서 먼저 내게 마음을 고백해줬지. 그 순간에 나는 정말 고마웠어. 그리고 지금도 그 순간이 너무 소중해.
+
+내가 결국 너를 만나기 위해 비행기에 올랐던 그날은, 아마 평생 잊지 못할 거야.
+비행기 안에서 혼자 앉아 있었을 때, 너무 설레고 감정이 벅차서 손이 떨렸어. 그 순간 나는 깨달았어. 사랑이 나를 이렇게까지 강하게 만들 수 있다는 걸. 나는 너를 만나기 위해 세상을 가로질러 가고 있었고, 이상하게도 그게 세상에서 가장 자연스러운 일처럼 느껴졌어.
+
+공항 터미널을 나오기 전 마지막 5분은 정말 영화 같았어. 심장이 너무 빨리 뛰어서 터질 것 같았어. 심지어 너에게 조금 더 예쁘게 보이고 싶어서 안경도 안 쓰고 있었어.
+
+그때 누군가 내 이름을 불렀어.
+나는 바로 고개를 돌렸어.
+그리고 거기에… 네가 있었어.
+내가 좋아하는 색의 꽃을 들고, 나를 기다리고 서 있는 너.
+
+그 순간 주변의 모든 것이 사라진 것 같았어. 내 머릿속은 완전히 하얘졌고, 나는 그냥 너만 바라보고 있었어. 이 순간이 정말 현실인지 믿으려고 노력하면서.
+그동안 우리가 화면 너머로 이야기하던 모든 밤들, 그 긴 거리, 기다림… 그 모든 것을 지나서 우리는 결국 같은 곳에 서 있었어.
+
+내 머릿속에서는 계속 같은 말이 반복되고 있었어. “우리가 해냈다.”
+
+그 순간부터 너와 함께한 모든 시간은 내 삶을 더 밝게 만들었어. 내 세상은 더 따뜻해졌고, 더 의미 있어졌어. 우리가 함께 만든 추억들은 내 인생에서 가장 소중한 것들 중 하나야.
+
+하지만 내 마음속에 가장 깊이 남아 있는 순간이 하나 있어.
+지난 1년 동안 너는 내 많은 감정을 봤지. 내가 웃는 모습도, 두려워하는 모습도, 울던 순간들도. 하지만 내가 정말로 “나는 사랑받을 가치가 있는 사람이구나”라고 느꼈던 순간은 그 BnB 밖으로 나갔던 그날이야.
+
+나는 감정이 너무 무너질 것 같아서 너에게서 잠시 멀어지려고 했어. 그런 모습을 너에게 보여주고 싶지 않았거든. 하지만 마음 한편에서는 네가 나를 따라와 주기를 바라고 있었어.
+그 거리를 혼자 걸어가면서 나는 너무 외롭고, 내가 잘못된 사람인 것처럼 느껴졌어.
+
+그때 들렸어. 네 슬리퍼 소리. 네가 뛰어오는 소리.
+이상하게도 그 소리는 내가 바로 알아들을 수 있는 소리였어. 그리고 그 순간 내 마음속에 있던 무거움이 조금씩 사라지기 시작했어.
+내가 돌아가라고 말했는데도, 너는 내 옆에 남아 있었어. 너는 떠나지 않았어.
+그 순간 나는 처음으로 느꼈어. 어쩌면 나도… 사랑받을 가치가 있는 사람일지도 모른다고.
+
+너도 알다시피 나는 추억을 기록하는 걸 정말 좋아해. 가끔은 내가 너무 많이 기록해서 귀찮게 느껴질 수도 있겠지만, 나에게는 그 사진들과 영상들이 우리의 이야기를 담고 있는 작은 보물 같아.
+그날은 아마 내가 직접 아무것도 기록하지 못했던 거의 유일한 순간이었을 거야. 너무 부끄럽고, 너무 감정적이었거든. 하지만 다행히도 너가 그 순간을 기록해줬지.
+그리고 지금 그 짧은 영상은 나에게 정말 소중한 보물이 되었어. 나는 가끔 잠들기 전에 그 영상을 보기도 해. 그 순간이 정말로 있었던 일이라는 걸 다시 느끼기 위해서.
+
+나는 우리가 서로를 완성해 주는 존재라고 느낄 때가 많아. 내가 무언가 부족할 때, 너는 그 빈자리를 정확히 채워주는 사람 같아.
+
+이 1년 동안 나는 너에게 수백 개의 메시지와 편지를 썼을 거야. 하지만 이 편지는 조금 더 특별해. 왜냐하면 오늘은 우리가 함께 이루어낸 첫 번째 큰 목표이기 때문이야.
+
+두 번째로 한국에 갔을 때 우리는 함께 사는 삶이 어떤 느낌일지 조금 경험해 봤지. 물론 쉽지만은 않았어. 좋은 순간들도 있었지만, 힘든 순간들도 있었어. 우리는 울기도 했고, 다투기도 했고, 서로를 이해하지 못할 때도 있었어.
+하지만 우리는 평범한 일상도 함께 했어. 같이 일어나고, 같이 스킨케어를 하고, 서로의 나라 음식을 만들어 주고, 영화를 보고, 작은 것에 웃고, 미래에 대해 이야기했어.
+그리고 그 모든 순간 속에서도 우리는 포기하지 않았어. 그게 내가 가장 감사한 부분이야.
+
+좋은 기억이든 힘든 기억이든, 그 모든 경험이 우리를 더 강하게 만들었어. 우리의 추억들을 다시 보면, 네가 나를 얼마나 아끼는지, 얼마나 노력하는지, 그리고 우리 미래를 위해 얼마나 진심인지 느낄 수 있어.
+
+가끔 내가 너무 집착하는 것처럼 보일 수도 있고, 내가 너무 많이 사랑하는 것처럼 느껴질 수도 있어. 하지만 사실은… 너는 그런 사랑을 받을 자격이 있는 사람이야.
+나는 네가 하루하루 성장하는 모습을 보면서 정말 자랑스럽게 생각해.
+
+네가 내 옆에 있는 한, 언제든지 기댈 수 있는 가슴이 여기 있을 거야. 네가 가장 힘든 순간에라도 쉴 수 있는 곳이 되어 줄게. 따뜻하게 머리를 쓰다듬어 주고, 집에 온 것처럼 느끼게 해 줄 긴 포옹도 항상 준비되어 있을 거야.
+
+나는 완벽하지 않을 거야. 실수도 하고, 때로는 실패할 수도 있어. 하지만 한 가지는 약속할게. 나는 항상 너를 위해 최선을 다할 거야.
+
+우리 함께 미래를 만들어 가자. 힘든 날에도 서로를 선택하자. 그리고 절대 서로를 포기하지 말자.
+
+그리고 기억해 줘. 내 옆에는 항상 작은 알레시아도 함께 있어. 우리 둘 다 너를 응원하고 있어.
+나는 네가 정말 자랑스러워. 지금의 너도, 앞으로 더 성장할 너도.
+내가 미래를 상상할 때, 항상 그 안에는 네가 있어. 언젠가 너를 내 남편으로 상상하고, 우리의 아이들의 소중한 아빠가 된 모습을 떠올려.
+그리고 나는 어떤 일이 있어도 그 모든 순간을 네 손을 잡고 함께 지나가고 싶어.
+
+우리의 1주년을 축하해, 내 사랑.
+
+너의 별, 알레시아`;
+
+        function startJourney() {
+            document.getElementById('start-screen').classList.remove('active');
+            
+            // 1. VRChat Intro
+            document.getElementById('vr-screen').classList.add('active');
+            document.getElementById('snd-vr').play();
+            setTimeout(() => { document.getElementById('fill').style.width = '100%'; }, 100);
+
+            setTimeout(() => {
+                // 2. Flight Map
+                document.getElementById('vr-screen').classList.remove('active');
+                document.getElementById('map-screen').classList.add('active');
+                setTimeout(() => { document.getElementById('plane').style.left = '90%'; }, 500);
+            }, 4000);
+
+            setTimeout(() => {
+                // 3. Main Site Transition
+                document.getElementById('snd-trans').play();
+                document.getElementById('map-screen').classList.remove('active');
+                document.getElementById('main-screen').classList.add('active');
+                document.getElementById('snd-music').play();
+                document.getElementById('bnb-video').play();
+                
+                // Typing effect
+                typeLetter();
+            }, 9000);
+        }
+
+        function typeLetter() {
+            let i = 0;
+            const target = document.getElementById('letter-body');
+            const timer = setInterval(() => {
+                target.innerText += letterText[i];
+                i++;
+                // Camera sound logic for polaroids
+                if (i == 10) { showPhoto('.p1'); }
+                if (i == 500) { showPhoto('.p2'); }
+
+                if (i >= letterText.length) clearInterval(timer);
+                window.scrollTo(0, document.body.scrollHeight);
+            }, 50);
+        }
+
+        function showPhoto(cls) {
+            document.getElementById('snd-camera').play();
+            document.querySelector(cls).classList.add('reveal');
+        }
+
+        function openGift() {
+            document.getElementById('snd-trans').play();
+            document.getElementById('gift-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
